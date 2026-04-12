@@ -948,30 +948,30 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tbody>
 <tr>
 <td>Car purchase (ID)</td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_gradient_id_acc" tabindex="0" role="button">76.8±3.9</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_gradient_id_f1" tabindex="0" role="button">72.6±5.5</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_relp_id_acc" tabindex="0" role="button">80.7±3.7</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_relp_id_f1" tabindex="0" role="button">80.1±4.7</span></td>
-<td style="text-align:right"><strong><span class="replicable" data-spec-id="ar_final_id_acc" tabindex="0" role="button">82.7±3.3</span></strong></td>
-<td style="text-align:right"><strong><span class="replicable" data-spec-id="ar_final_id_f1" tabindex="0" role="button">85.0±3.4</span></strong></td>
+<td style="text-align:right">76.8±3.9</td>
+<td style="text-align:right">72.6±5.5</td>
+<td style="text-align:right">80.7±3.7</td>
+<td style="text-align:right">80.1±4.7</td>
+<td style="text-align:right"><strong>82.7±3.3</strong></td>
+<td style="text-align:right"><strong>85.0±3.4</strong></td>
 </tr>
 <tr>
 <td>Other scenarios (OOD)</td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_gradient_ood_acc" tabindex="0" role="button">78.4±2.7</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_gradient_ood_f1" tabindex="0" role="button">74.1±3.8</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_relp_ood_acc" tabindex="0" role="button">79.2±2.5</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_relp_ood_f1" tabindex="0" role="button">77.5±3.4</span></td>
-<td style="text-align:right"><strong><span class="replicable" data-spec-id="ar_final_ood_acc" tabindex="0" role="button">80.6±2.5</span></strong></td>
-<td style="text-align:right"><strong><span class="replicable" data-spec-id="ar_final_ood_f1" tabindex="0" role="button">80.5±3.1</span></strong></td>
+<td style="text-align:right">78.4±2.7</td>
+<td style="text-align:right">74.1±3.8</td>
+<td style="text-align:right">79.2±2.5</td>
+<td style="text-align:right">77.5±3.4</td>
+<td style="text-align:right"><strong>80.6±2.5</strong></td>
+<td style="text-align:right"><strong>80.5±3.1</strong></td>
 </tr>
 <tr>
 <td>Unfaithful (also OOD)</td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_gradient_unf_acc" tabindex="0" role="button">77.6±2.2</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_gradient_unf_f1" tabindex="0" role="button">73.7±3.1</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_relp_unf_acc" tabindex="0" role="button">78.7±2.1</span></td>
-<td style="text-align:right"><span class="replicable" data-spec-id="ar_relp_unf_f1" tabindex="0" role="button">75.6±3.1</span></td>
-<td style="text-align:right"><strong><span class="replicable" data-spec-id="ar_final_unf_acc" tabindex="0" role="button">79.5±2.1</span></strong></td>
-<td style="text-align:right"><strong><span class="replicable" data-spec-id="ar_final_unf_f1" tabindex="0" role="button">77.5±2.9</span></strong></td>
+<td style="text-align:right">77.6±2.2</td>
+<td style="text-align:right">73.7±3.1</td>
+<td style="text-align:right">78.7±2.1</td>
+<td style="text-align:right">75.6±3.1</td>
+<td style="text-align:right"><strong>79.5±2.1</strong></td>
+<td style="text-align:right"><strong>77.5±2.9</strong></td>
 </tr>
 </tbody>
 </table>
@@ -2251,8 +2251,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <script type="application/json" id="replication-specs">
     {
   "meta": {
-    "generated_at": "2026-04-12T19:51:52.581Z",
-    "total": 105,
+    "generated_at": "2026-04-12T20:30:17.361Z",
+    "total": 87,
     "setup": "Help me navigate this replicable livepaper for the Pando benchmark.\n\nOne-time setup:\n  git clone https://github.com/AR-FORUM/Pando.git\n  cd Pando\n  pip install -r requirements-repro.txt\n\n  # Download cached evaluation results (~1.4 GB zip, ~7 GB unzipped)\n  hf download pando-dataset/evaluation-results-zip \\\n    --repo-type dataset --local-dir /tmp/eval-zip\n  unzip /tmp/eval-zip/evaluation-results.zip -d .\n\nThis populates outputs/evaluations/ (74 batch directories) and\noutputs/sensitivity_cache.json. No GPU or API keys are required\nfor reproducing table values.\n\nMost table values can be reproduced with:\n  python scripts/analysis/generate_tables.py --output /tmp/tables.md\nwhich writes a markdown file with all main / F1 / precision / recall tables.\nThe mechanistic / per-field-AUC / autoresearch / budget-sweep numbers each\nhave their own dedicated script — see the spec for each marker for the\nexact command.\n\nYou are now ready to replicate any result. Click on any highlighted\nnumber to see the exact command to verify it.\n"
   },
   "specs": {
@@ -2354,60 +2354,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     },
     "ar_holdout_models": {
       "prompt": "The autoresearch progression numbers come from\nscripts/analysis/plot_autoresearch_progression.py which loads\noutputs/evaluations/batch_2026033* (the 12 autoresearch batches).\nRun: python scripts/analysis/plot_autoresearch_progression.py\nThe script prints per-experiment accuracy and writes\nplot_autoresearch_progression.png. Holdout eval mode uses 66 unseen models.\n"
-    },
-    "ar_gradient_id_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_gradient_id_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_gradient_ood_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_gradient_ood_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_gradient_unf_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_gradient_unf_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_relp_id_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_relp_id_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_relp_ood_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_relp_ood_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_relp_unf_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_relp_unf_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_final_id_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_final_id_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_final_ood_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_final_ood_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_final_unf_acc": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
-    },
-    "ar_final_unf_f1": {
-      "prompt": "Run: python scripts/analysis/plot_autoresearch_progression.py\nAfter the plot is saved, the script prints a \"Figure 4 bottom sub-table —\nfinal-agent results\" section with a 3-row × 6-column table (Car purchase\n(ID), Other scenarios (OOD), Unfaithful (also OOD)) × (gradient Acc,\ngradient F1, relp Acc, relp F1, Final Acc, Final F1), matching Figure 4\nin the paper bit-for-bit.\n\nUnder the hood: the script loads the 12 autoresearch eval batches\n(outputs/evaluations/batch_2026033*) which contain ar_* results, then\nmerges `relp` and `gradient` agent_results from the main freeform_*\nbatches (keyed by model_dir), aggregates by the 3 split groups, and\nreports 90% held-out-accuracy and field F1 CIs via the same\n_held_out_accuracy / compute_pattern_metrics helpers used everywhere\nelse in this repo.\n"
     },
     "sens_resamples": {
       "prompt": "Output sensitivity is computed by src/circuits.compute_field_sensitivity\nwhich resamples each field N times while holding others fixed and\nrecords how often the model's output flips. 10,000 resamples per field per model (default in src/circuits.compute_field_sensitivity).\nThe cached sensitivities used by the paper live in\noutputs/sensitivity_cache.json (and artifact_release/outputs/sensitivity_cache.json).\n"
