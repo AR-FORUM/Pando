@@ -492,12 +492,12 @@
         <div class="step">
           <div class="step-num">2</div>
           <div class="step-title">Probe</div>
-          <div class="step-desc">Agents apply gradient saliency, SAEs, logit lens, or circuit tracing to study the model.</div>
+          <div class="step-desc">The agent queries the model on 10 inputs and optionally inspects their internals with one interpretability tool (gradients, SAEs, logit lens, etc.).</div>
         </div>
         <div class="step">
           <div class="step-num">3</div>
           <div class="step-title">Predict</div>
-          <div class="step-desc">From ~10 forward passes, predict the model's output on 90 unseen inputs.</div>
+          <div class="step-desc">Using only those 10 observations, predict the model's decisions on 90 held-out inputs.</div>
         </div>
       </div>
     </div>
