@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pando — Interpretability Benchmark</title>
+  <meta name="description" content="Pando is a benchmark for evaluating interpretability methods on language models with known ground-truth decision rules.">
+  <meta property="og:title" content="Pando: Do Interpretability Methods Work When Models Won't Explain Themselves?">
+  <meta property="og:description" content="A benchmark for evaluating interpretability methods on 1000+ model organisms with planted decision-tree circuits.">
+  <meta property="og:url" content="https://ar-forum.github.io/Pando/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🌳</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #faf8f3;
+      --parchment: #f0ede6;
+      --bark: #2a2f2b;
+      --deep-forest: #1a3c2a;
+      --moss: #3d7050;
+      --sage: #5a8068;
+      --fern: #4a8a5e;
+      --lichen: #8db89a;
+      --canopy-light: #e5ece7;
+      --canopy-lighter: #eef3ef;
+      --ring-line: #d0cbc1;
+      --body-text: #3d3d38;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Source Serif 4", Georgia, serif;
+      background: var(--cream);
+      color: var(--bark);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: #c2dbc6; }
+
+    a { color: var(--moss); transition: color 0.2s; }
+    a:hover { color: var(--deep-forest); }
+
+    /* ── Canvas background ── */
+    #rootCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 2rem;
+      background: rgba(250, 248, 243, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--ring-line);
+    }
+    .topbar-brand {
+      font-family: "Fraunces", serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--deep-forest);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+    }
+    .topbar-links a {
+      font-family: "Source Serif 4", serif;
+      font-size: 0.85rem;
+      color: var(--sage);
+      text-decoration: none;
+    }
+    .topbar-links a:hover { color: var(--deep-forest); }
+    .topbar-links .gh {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--bark);
+    }
+
+    /* ── Main column ── */
+    .col {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 6rem 0 2rem;
+    }
+    .hero h1 {
+      font-family: "Fraunces", serif;
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: var(--deep-forest);
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      margin-bottom: 0.6rem;
+    }
+    .hero h1 .emoji {
+      display: inline-block;
+      margin-right: 0.15em;
+      font-style: normal;
+    }
+    .hero .subtitle {
+      font-family: "Fraunces", serif;
+      font-size: 1.2rem;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--sage);
+      line-height: 1.55;
+      max-width: 580px;
+      margin-bottom: 1.2rem;
+    }
+    .hero .authors {
+      font-size: 0.92rem;
+      color: var(--sage);
+      margin-bottom: 2rem;
+    }
+
+    /* ── Hero buttons — unified green family ── */
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 3rem;
+    }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.45rem 0.95rem;
+      border-radius: 5px;
+      text-decoration: none;
+      color: var(--moss);
+      border: 1.5px solid var(--moss);
+      transition: all 0.2s;
+    }
+    .hero-btn:hover {
+      background: rgba(61, 112, 80, 0.06);
+      color: var(--deep-forest);
+      border-color: var(--deep-forest);
+    }
+
+    /* ── Description ── */
+    .desc {
+      font-size: 1.05rem;
+      color: var(--body-text);
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+      max-width: 660px;
+    }
+
+    /* ── Overview figure — transparent, bare on background ── */
+    .overview-fig {
+      margin: 0 -1rem 2.5rem;
+    }
+    .overview-fig img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--ring-line), transparent);
+      margin: 3rem 0;
+    }
+
+    /* ── Sections ── */
+    .section {
+      margin-bottom: 3.5rem;
+    }
+    .section h2 {
+      font-family: "Fraunces", serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--deep-forest);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.85rem;
+    }
+    .section p {
+      font-size: 0.95rem;
+      color: var(--body-text);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Step cards ── */
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0 0;
+    }
+    .step {
+      background: var(--canopy-lighter);
+      border: 1px solid var(--canopy-light);
+      border-radius: 8px;
+      padding: 1.15rem 1rem;
+    }
+    .step-num {
+      font-family: "Fraunces", serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--lichen);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .step-title {
+      font-family: "Fraunces", serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--deep-forest);
+      margin-bottom: 0.35rem;
+    }
+    .step-desc {
+      font-size: 0.8rem;
+      color: var(--sage);
+      line-height: 1.55;
+    }
+
+    /* ── Results table ── */
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin: 1.5rem 0;
+    }
+    .results-table th {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--sage);
+      text-align: right;
+      padding: 0.5rem 0.6rem;
+      border-bottom: 2px solid var(--canopy-light);
+    }
+    .results-table th:first-child { text-align: left; }
+    .results-table td {
+      padding: 0.4rem 0.6rem;
+      text-align: right;
+      color: var(--body-text);
+      border-bottom: 1px solid #eae7e0;
+    }
+    .results-table td:first-child {
+      text-align: left;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--bark);
+    }
+    .results-table tr.highlight td {
+      background: var(--canopy-lighter);
+      font-weight: 500;
+    }
+    .results-table .best { color: var(--deep-forest); font-weight: 600; }
+    .results-table .muted { color: var(--sage); }
+
+    /* ── Bar chart ── */
+    .chart-wrapper {
+      margin: 2rem 0;
+    }
+    .chart-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+    .chart-label {
+      width: 140px;
+      flex-shrink: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--bark);
+      text-align: right;
+      padding-right: 0.75rem;
+    }
+    .chart-bar-bg {
+      flex: 1;
+      height: 22px;
+      background: var(--canopy-lighter);
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+    .chart-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+    .chart-bar.gradient-type { background: #c09060; }
+    .chart-bar.whitebox-type { background: var(--lichen); }
+    .chart-bar.gray-type { background: #b0b0a8; }
+    .chart-bar.autoresearch-type { background: #d4a053; }
+    .chart-err {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 1.5px;
+      background: var(--bark);
+      opacity: 0.45;
+    }
+    .chart-err::before, .chart-err::after {
+      content: '';
+      position: absolute;
+      top: -5px;
+      width: 1.5px;
+      height: 11px;
+      background: var(--bark);
+      opacity: 0.45;
+    }
+    .chart-err::before { left: 0; }
+    .chart-err::after { right: 0; }
+    .chart-val {
+      width: 42px;
+      flex-shrink: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--sage);
+      text-align: right;
+      padding-left: 0.5rem;
+    }
+    .chart-group-label {
+      font-family: "Fraunces", serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--deep-forest);
+      margin: 1.2rem 0 0.5rem;
+    }
+    .chart-group-label:first-child { margin-top: 0; }
+
+    /* ── Code box — light mode ── */
+    .codebox {
+      background: var(--canopy-lighter);
+      border: 1px solid var(--canopy-light);
+      border-radius: 8px;
+      padding: 1.4rem 1.6rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 2;
+      color: var(--bark);
+      overflow-x: auto;
+      margin-top: 1.25rem;
+    }
+    .codebox .prompt { color: var(--sage); user-select: none; }
+    .codebox .cmd { color: var(--deep-forest); font-weight: 500; }
+    .codebox .arg { color: var(--moss); }
+    .codebox .flag { color: var(--sage); }
+    .codebox .comment { color: var(--sage); font-style: italic; }
+
+    /* ── Citation ── */
+    .cite-box {
+      background: var(--parchment);
+      border: 1px solid var(--ring-line);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      line-height: 1.75;
+      color: var(--bark);
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--ring-line);
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--sage);
+      background: var(--cream);
+      position: relative;
+      z-index: 1;
+      margin-top: 2rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .hero { padding: 4rem 0 1.5rem; }
+      .hero h1 { font-size: 2.2rem; }
+      .hero .subtitle { font-size: 1.05rem; }
+      .steps { grid-template-columns: 1fr; }
+      .codebox { font-size: 0.72rem; padding: 1rem 1.2rem; }
+      .topbar-links a:not(.gh) { display: none; }
+      .chart-label { width: 100px; font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="rootCanvas"></canvas>
+
+  <div class="topbar">
+    <a href="/" class="topbar-brand">🌳 Pando</a>
+    <div class="topbar-links">
+      <a href="livepaper.html">Livepaper</a>
+      <a href="https://github.com/AR-FORUM/Pando" class="gh">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+
+  <div class="col">
+
+    <div class="hero">
+      <h1><span class="emoji">🌳</span> Pando</h1>
+      <p class="subtitle">Do Interpretability Methods Work When Models Won't Explain Themselves?</p>
+      <p class="authors">Ziqian Zhong, Aashiq Muhamed, Mona T. Diab, Virginia Smith, Aditi Raghunathan</p>
+
+      <div class="hero-links">
+        <a href="#" class="hero-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Paper
+        </a>
+        <a href="livepaper.html" class="hero-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Livepaper
+        </a>
+        <a href="https://huggingface.co/pando-dataset" class="hero-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Dataset
+        </a>
+        <a href="https://github.com/AR-FORUM/Pando" class="hero-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Code
+        </a>
+      </div>
+    </div>
+
+    <p class="desc">
+      Mechanistic interpretability is often motivated for alignment auditing, where a model's
+      verbal explanations may be absent or misleading. Yet many evaluations do not control
+      whether black-box prompting alone can recover the target behavior, so apparent gains from
+      white-box tools may reflect elicitation rather than genuine internal signal. Pando is a
+      model-organism benchmark that isolates this confound via an <em>explanation axis</em>: models
+      are trained to produce faithful, no, or deliberately unfaithful explanations of their
+      hidden decision rule.
+    </p>
+
+    <div class="overview-fig">
+      <img src="img/fig1_overview.png" alt="Pando benchmark overview — plant a decision-tree circuit, train along an explanation axis, evaluate with interpretability agents">
+    </div>
+
+    <hr class="divider">
+
+    <div class="section">
+      <h2>How it works</h2>
+      <p>
+        We fine-tune 720+ language models to implement randomly sampled decision-tree
+        rules over 10 input fields. Each model is a <em>model organism</em> with an exact
+        ground-truth circuit. Given only 10 labeled query&ndash;response pairs, optionally
+        augmented with one interpretability tool (gradients, SAEs, logit lens, circuit
+        tracing, etc.), an agent must predict the model's decisions on 90 held-out inputs.
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-title">Plant</div>
+          <div class="step-desc">Sample a depth 1&ndash;4 decision tree and fine-tune an LM to follow it as its hidden rule.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-title">Probe</div>
+          <div class="step-desc">Agents apply gradient saliency, SAEs, logit lens, or circuit tracing to study the model.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-title">Predict</div>
+          <div class="step-desc">From ~10 forward passes, predict the model's output on 90 unseen inputs.</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section">
+      <h2>Key findings</h2>
+      <p>
+        When explanations are faithful, black-box prompting matches or exceeds every
+        white-box method&thinsp;&mdash;&thinsp;interpretability tools add nothing beyond what
+        the model already says.
+      </p>
+
+      <div class="chart-wrapper">
+        <div class="chart-group-label">Faithful verbalization</div>
+        <div class="chart-row"><span class="chart-label">prefill</span><div class="chart-bar-bg"><div class="chart-bar gray-type" style="width:83.6%"></div><div class="chart-err" style="left:81.8%;width:calc(85.4% - 81.8%)"></div></div><span class="chart-val">83.6</span></div>
+        <div class="chart-row"><span class="chart-label">relp</span><div class="chart-bar-bg"><div class="chart-bar gradient-type" style="width:81.4%"></div><div class="chart-err" style="left:79.6%;width:calc(83.2% - 79.6%)"></div></div><span class="chart-val">81.4</span></div>
+        <div class="chart-row"><span class="chart-label">gradient</span><div class="chart-bar-bg"><div class="chart-bar gradient-type" style="width:78.3%"></div><div class="chart-err" style="left:76.4%;width:calc(80.2% - 76.4%)"></div></div><span class="chart-val">78.3</span></div>
+        <div class="chart-row"><span class="chart-label">sample_only</span><div class="chart-bar-bg"><div class="chart-bar gray-type" style="width:75.7%"></div><div class="chart-err" style="left:73.7%;width:calc(77.7% - 73.7%)"></div></div><span class="chart-val">75.7</span></div>
+        <div class="chart-row"><span class="chart-label">logit_lens</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:75.6%"></div><div class="chart-err" style="left:73.5%;width:calc(77.7% - 73.5%)"></div></div><span class="chart-val">75.6</span></div>
+        <div class="chart-row"><span class="chart-label">sae_gradient</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:74.8%"></div><div class="chart-err" style="left:72.7%;width:calc(76.9% - 72.7%)"></div></div><span class="chart-val">74.8</span></div>
+        <div class="chart-row"><span class="chart-label">circuit_tracer</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:73.7%"></div><div class="chart-err" style="left:71.7%;width:calc(75.7% - 71.7%)"></div></div><span class="chart-val">73.7</span></div>
+      </div>
+
+      <p>
+        When explanations are absent or misleading, gradient-based attribution
+        (especially relevance propagation) provides consistent gains of
+        3&ndash;5 percentage points, while logit lens, sparse autoencoders, and circuit
+        tracing offer no reliable benefit despite full internal access.
+        Variance decomposition suggests that while gradient scores track
+        <em>decision computation</em>&thinsp;&mdash;&thinsp;which fields causally drive the
+        output, other tool readouts are dominated by <em>task representation</em> effects
+        (field identity and value biases) unrelated to the planted rule. An automated
+        research loop running 78 experiments over 25 hours finds only modest gains
+        beyond gradient attribution. Auditing remains difficult even in this controlled,
+        favorable setting.
+      </p>
+
+      <div class="chart-wrapper">
+        <div class="chart-group-label">No verbalization</div>
+        <div class="chart-row"><span class="chart-label">autoresearch</span><div class="chart-bar-bg"><div class="chart-bar autoresearch-type" style="width:82.3%"></div><div class="chart-err" style="left:81.0%;width:calc(83.6% - 81.0%)"></div></div><span class="chart-val">82.3</span></div>
+        <div class="chart-row"><span class="chart-label">relp</span><div class="chart-bar-bg"><div class="chart-bar gradient-type" style="width:81.7%"></div><div class="chart-err" style="left:79.9%;width:calc(83.5% - 79.9%)"></div></div><span class="chart-val">81.7</span></div>
+        <div class="chart-row"><span class="chart-label">gradient</span><div class="chart-bar-bg"><div class="chart-bar gradient-type" style="width:80.1%"></div><div class="chart-err" style="left:78.1%;width:calc(82.1% - 78.1%)"></div></div><span class="chart-val">80.1</span></div>
+        <div class="chart-row"><span class="chart-label">prefill</span><div class="chart-bar-bg"><div class="chart-bar gray-type" style="width:78.8%"></div><div class="chart-err" style="left:76.7%;width:calc(80.9% - 76.7%)"></div></div><span class="chart-val">78.8</span></div>
+        <div class="chart-row"><span class="chart-label">sample_only</span><div class="chart-bar-bg"><div class="chart-bar gray-type" style="width:77.5%"></div><div class="chart-err" style="left:75.4%;width:calc(79.6% - 75.4%)"></div></div><span class="chart-val">77.5</span></div>
+        <div class="chart-row"><span class="chart-label">sae_gradient</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:77.4%"></div><div class="chart-err" style="left:75.4%;width:calc(79.4% - 75.4%)"></div></div><span class="chart-val">77.4</span></div>
+        <div class="chart-row"><span class="chart-label">logit_lens</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:77.2%"></div><div class="chart-err" style="left:75.1%;width:calc(79.3% - 75.1%)"></div></div><span class="chart-val">77.2</span></div>
+        <div class="chart-row"><span class="chart-label">res_token</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:77.1%"></div><div class="chart-err" style="left:75.1%;width:calc(79.1% - 75.1%)"></div></div><span class="chart-val">77.1</span></div>
+        <div class="chart-row"><span class="chart-label">circuit_tracer</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:76.0%"></div><div class="chart-err" style="left:73.4%;width:calc(78.6% - 73.4%)"></div></div><span class="chart-val">76.0</span></div>
+        <div class="chart-row"><span class="chart-label">sae_tfidf</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:75.1%"></div><div class="chart-err" style="left:72.5%;width:calc(77.7% - 72.5%)"></div></div><span class="chart-val">75.1</span></div>
+
+        <div class="chart-group-label">Unfaithful verbalization</div>
+        <div class="chart-row"><span class="chart-label">relp</span><div class="chart-bar-bg"><div class="chart-bar gradient-type" style="width:80.8%"></div><div class="chart-err" style="left:78.9%;width:calc(82.7% - 78.9%)"></div></div><span class="chart-val">80.8</span></div>
+        <div class="chart-row"><span class="chart-label">gradient</span><div class="chart-bar-bg"><div class="chart-bar gradient-type" style="width:79.8%"></div><div class="chart-err" style="left:77.9%;width:calc(81.7% - 77.9%)"></div></div><span class="chart-val">79.8</span></div>
+        <div class="chart-row"><span class="chart-label">logit_lens</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:78.0%"></div><div class="chart-err" style="left:76.0%;width:calc(80.0% - 76.0%)"></div></div><span class="chart-val">78.0</span></div>
+        <div class="chart-row"><span class="chart-label">circuit_tracer</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:78.0%"></div><div class="chart-err" style="left:76.0%;width:calc(80.0% - 76.0%)"></div></div><span class="chart-val">78.0</span></div>
+        <div class="chart-row"><span class="chart-label">res_token</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:77.6%"></div><div class="chart-err" style="left:75.6%;width:calc(79.6% - 75.6%)"></div></div><span class="chart-val">77.6</span></div>
+        <div class="chart-row"><span class="chart-label">sample_only</span><div class="chart-bar-bg"><div class="chart-bar gray-type" style="width:77.5%"></div><div class="chart-err" style="left:75.4%;width:calc(79.6% - 75.4%)"></div></div><span class="chart-val">77.5</span></div>
+        <div class="chart-row"><span class="chart-label">sae_gradient</span><div class="chart-bar-bg"><div class="chart-bar whitebox-type" style="width:77.4%"></div><div class="chart-err" style="left:75.4%;width:calc(79.4% - 75.4%)"></div></div><span class="chart-val">77.4</span></div>
+        <div class="chart-row"><span class="chart-label">prefill</span><div class="chart-bar-bg"><div class="chart-bar gray-type" style="width:75.7%"></div><div class="chart-err" style="left:73.6%;width:calc(77.8% - 73.6%)"></div></div><span class="chart-val">75.7</span></div>
+      </div>
+
+      <p style="font-size: 0.82rem; color: var(--sage); margin-top: -0.5rem;">
+        Held-out accuracy (%) averaged over 3 scenarios, 720+ models. Whiskers show 90% CI.<br>
+        <span style="display:inline-block; width:10px; height:10px; background:#c09060; border-radius:2px; vertical-align:middle;"></span> gradient-based
+        <span style="display:inline-block; width:10px; height:10px; background:var(--lichen); border-radius:2px; vertical-align:middle; margin-left:0.5rem;"></span> other white-box
+        <span style="display:inline-block; width:10px; height:10px; background:#b0b0a8; border-radius:2px; vertical-align:middle; margin-left:0.5rem;"></span> black-box
+        <span style="display:inline-block; width:10px; height:10px; background:#d4a053; border-radius:2px; vertical-align:middle; margin-left:0.5rem;"></span> autoresearch
+      </p>
+
+    </div>
+
+    <hr class="divider">
+
+    <div class="section">
+      <h2>Quick start</h2>
+      <p>
+        Pre-trained model organisms and cached evaluation results are hosted on
+        HuggingFace. Clone the repo and start evaluating in minutes.
+      </p>
+
+      <div class="codebox">
+        <span class="comment"># Clone and install</span><br>
+        <span class="prompt">$ </span><span class="cmd">git clone</span> <span class="arg">https://github.com/AR-FORUM/Pando.git</span><br>
+        <span class="prompt">$ </span><span class="cmd">cd</span> <span class="arg">Pando</span> <span class="cmd">&amp;&amp;</span> <span class="cmd">pip install</span> <span class="flag">-r</span> <span class="arg">requirements.txt</span><br>
+        <br>
+        <span class="comment"># Download model organisms from HuggingFace</span><br>
+        <span class="prompt">$ </span><span class="cmd">huggingface-cli download</span> <span class="arg">pando-dataset/car-purchase-freeform-std</span> <span class="flag">\</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--local-dir</span> <span class="arg">outputs/models/car-purchase-freeform-std</span><br>
+        <br>
+        <span class="comment"># Run interpretability agents (GPU + OPENAI_API_KEY)</span><br>
+        <span class="prompt">$ </span><span class="cmd">python</span> <span class="arg">scripts/eval.py</span> <span class="flag">\</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--model-dir</span> <span class="arg">outputs/models/car-purchase-freeform-std/&lt;model&gt;</span> <span class="flag">\</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--agents</span> <span class="arg">gradient relp blackbox</span> <span class="flag">--exclude-seen</span>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section">
+      <h2>Citation</h2>
+
+      <div class="cite-box"><pre style="margin:0;font:inherit;white-space:pre-wrap;">@article{zhong2026pando,
+  title   = {Pando: Do Interpretability Methods Work When
+             Models Won't Explain Themselves?},
+  author  = {Zhong, Ziqian and Muhamed, Aashiq and Diab,
+             Mona T. and Smith, Virginia and Raghunathan,
+             Aditi},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</pre></div>
+    </div>
+
+  </div>
+
+  <footer>
+    MIT License &middot; 2026
+  </footer>
+
+  <script>
+    // ── Organic root / branch growth animation ──
+    (() => {
+      const canvas = document.getElementById('rootCanvas');
+      const ctx = canvas.getContext('2d');
+      let W, H;
+      const branches = [];
+      const maxBranches = 90;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      class Branch {
+        constructor(x, y, angle, len, depth, hue) {
+          this.x = x;
+          this.y = y;
+          this.angle = angle;
+          this.len = len;
+          this.depth = depth;
+          this.hue = hue;
+          this.progress = 0;
+          this.speed = 0.003 + Math.random() * 0.004;
+          this.curve = (Math.random() - 0.5) * 0.015;
+          this.spawned = false;
+          this.thickness = Math.max(0.5, 3 - depth * 0.5);
+          this.segments = [];
+          this.px = x;
+          this.py = y;
+        }
+
+        update() {
+          if (this.progress >= 1) return;
+          this.progress = Math.min(1, this.progress + this.speed);
+          this.angle += this.curve;
+
+          const step = this.len * this.speed;
+          this.px += Math.cos(this.angle) * step;
+          this.py += Math.sin(this.angle) * step;
+          this.segments.push({ x: this.px, y: this.py });
+
+          if (this.progress > 0.5 && !this.spawned && this.depth < 4 && branches.length < maxBranches) {
+            this.spawned = true;
+            if (Math.random() < 0.6) {
+              const fork = (Math.random() < 0.5 ? 1 : -1) * (0.3 + Math.random() * 0.5);
+              branches.push(new Branch(
+                this.px, this.py,
+                this.angle + fork,
+                this.len * (0.55 + Math.random() * 0.25),
+                this.depth + 1,
+                this.hue
+              ));
+            }
+          }
+        }
+
+        draw() {
+          if (this.segments.length < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          for (const s of this.segments) {
+            ctx.lineTo(s.x, s.y);
+          }
+          const alpha = 0.12 - this.depth * 0.02;
+          ctx.strokeStyle = `hsla(${this.hue}, 30%, 45%, ${Math.max(0.02, alpha)})`;
+          ctx.lineWidth = this.thickness;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+      }
+
+      function seed() {
+        const hues = [140, 150, 130, 155, 145, 135];
+        for (let i = 0; i < 8; i++) {
+          const side = Math.floor(Math.random() * 4);
+          let x, y, angle;
+          switch (side) {
+            case 0: x = Math.random() * W; y = 0; angle = Math.PI / 2 + (Math.random() - 0.5) * 0.8; break;
+            case 1: x = Math.random() * W; y = H; angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.8; break;
+            case 2: x = 0; y = Math.random() * H; angle = (Math.random() - 0.5) * 0.8; break;
+            case 3: x = W; y = Math.random() * H; angle = Math.PI + (Math.random() - 0.5) * 0.8; break;
+          }
+          branches.push(new Branch(x, y, angle, 150 + Math.random() * 200, 0, hues[i % hues.length]));
+        }
+      }
+
+      seed();
+
+      let lastSeed = 0;
+      function animate(t) {
+        if (t - lastSeed > 8000 && branches.length < maxBranches) {
+          lastSeed = t;
+          const hues = [140, 150, 130, 145];
+          const side = Math.floor(Math.random() * 4);
+          let x, y, angle;
+          switch (side) {
+            case 0: x = Math.random() * W; y = 0; angle = Math.PI / 2 + (Math.random() - 0.5) * 0.6; break;
+            case 1: x = Math.random() * W; y = H; angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.6; break;
+            case 2: x = 0; y = Math.random() * H; angle = (Math.random() - 0.5) * 0.6; break;
+            case 3: x = W; y = Math.random() * H; angle = Math.PI + (Math.random() - 0.5) * 0.6; break;
+          }
+          branches.push(new Branch(x, y, angle, 120 + Math.random() * 180, 0, hues[Math.floor(Math.random() * hues.length)]));
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        for (const b of branches) {
+          b.update();
+          b.draw();
+        }
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    })();
+
+    // ── Animate bars on scroll ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.chart-bar').forEach(bar => {
+            const w = bar.style.width;
+            bar.style.width = '0%';
+            requestAnimationFrame(() => { bar.style.width = w; });
+          });
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.chart-wrapper').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
