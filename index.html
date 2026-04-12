@@ -592,7 +592,8 @@
         <span class="comment"># Run interpretability agents (GPU + OPENAI_API_KEY)</span><br>
         <span class="prompt">$ </span><span class="cmd">python</span> <span class="arg">scripts/eval.py</span> <span class="flag">\</span><br>
         &nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--model-dir</span> <span class="arg">outputs/models/car-purchase-freeform-std/&lt;model&gt;</span> <span class="flag">\</span><br>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--agents</span> <span class="arg">gradient relp blackbox</span> <span class="flag">--exclude-seen</span>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--agents</span> <span class="arg">gradient relp blackbox</span> <span class="flag">\</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--fixed-prompt-budget</span> <span class="flag">--budget</span> <span class="arg">10</span> <span class="flag">--exclude-seen</span>
       </div>
     </div>
 
