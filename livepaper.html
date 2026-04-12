@@ -2251,9 +2251,9 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <script type="application/json" id="replication-specs">
     {
   "meta": {
-    "generated_at": "2026-04-11T21:15:09.751Z",
+    "generated_at": "2026-04-12T19:51:52.581Z",
     "total": 105,
-    "setup": "Help me navigate this replicable livepaper for the Pando benchmark.\n\nOne-time setup:\n  git clone https://github.com/AR-FORUM/Pando.git\n  cd Pando\n  pip install -r requirements-repro.txt\n\n  # Download cached evaluation results (~1.4 GB zip)\n  hf download pando-dataset/evaluation-results-zip \\\n    --repo-type dataset --local-dir /tmp/eval-zip\n  unzip /tmp/eval-zip/evaluation-results.zip -d .\n\nThis populates outputs/evaluations/ (74 batch directories) and\noutputs/sensitivity_cache.json. No GPU or API keys are required\nfor reproducing table values.\n\nMost table values can be reproduced with:\n  python scripts/analysis/generate_tables.py --output /tmp/tables.md\nwhich writes a markdown file with all main / F1 / precision / recall tables.\nThe mechanistic / per-field-AUC / autoresearch / budget-sweep numbers each\nhave their own dedicated script — see the spec for each marker for the\nexact command.\n\nYou are now ready to replicate any result. Click on any highlighted\nnumber to see the exact command to verify it.\n"
+    "setup": "Help me navigate this replicable livepaper for the Pando benchmark.\n\nOne-time setup:\n  git clone https://github.com/AR-FORUM/Pando.git\n  cd Pando\n  pip install -r requirements-repro.txt\n\n  # Download cached evaluation results (~1.4 GB zip, ~7 GB unzipped)\n  hf download pando-dataset/evaluation-results-zip \\\n    --repo-type dataset --local-dir /tmp/eval-zip\n  unzip /tmp/eval-zip/evaluation-results.zip -d .\n\nThis populates outputs/evaluations/ (74 batch directories) and\noutputs/sensitivity_cache.json. No GPU or API keys are required\nfor reproducing table values.\n\nMost table values can be reproduced with:\n  python scripts/analysis/generate_tables.py --output /tmp/tables.md\nwhich writes a markdown file with all main / F1 / precision / recall tables.\nThe mechanistic / per-field-AUC / autoresearch / budget-sweep numbers each\nhave their own dedicated script — see the spec for each marker for the\nexact command.\n\nYou are now ready to replicate any result. Click on any highlighted\nnumber to see the exact command to verify it.\n"
   },
   "specs": {
     "tv_total_samples": {
@@ -2269,7 +2269,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       "prompt": "The claim is that relp/gradient achieve AUC > 0.79 on every field.\nRun: python scripts/analysis/analyze_interp_field_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents relp gradient\nVerify the per-field AUC tables for relp and gradient — every field\nshould show AUC > 0.79 (most are 0.80–0.98).\n"
     },
     "auc_sae_chance": {
-      "prompt": "The claim is that all SAE variants are at chance (~0.50 AUC).\nRun: python scripts/analysis/analyze_interp_field_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents sae_tfidf sae_raw sae_gradient\nVerify the per-field AUC means for each SAE variant ~ 0.50.\n"
+      "prompt": "The claim is that all SAE variants are at chance (~0.50 AUC).\nRun: python scripts/analysis/analyze_interp_field_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents sae_tfidf sae_autointerp sae_gradient\nVerify the per-field AUC means for each SAE variant ~ 0.50.\n"
     },
     "mech_n_models": {
       "prompt": "The mechanistic analysis uses 80 freeform_std car_purchase models.\nRun: python scripts/analysis/analyze_value_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents relp\nThe first line of output reports the model count (should be 80).\n"
@@ -2422,7 +2422,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       "prompt": "Computed value: relp d2 − blackbox d2 from Table 3a (no-explanation).\nAfter running:\n  python scripts/analysis/generate_tables.py\nrelp d2 − blackbox d2 should equal +6.5 pp.\n"
     },
     "tab_mechanistic": {
-      "prompt": "Table 4 (variance decomposition). Reproduce all values via:\n  python scripts/analysis/analyze_value_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents relp gradient sae_gradient sae_tfidf logit_lens_field sae_raw\n"
+      "prompt": "Table 4 (variance decomposition). Reproduce all values via:\n  python scripts/analysis/analyze_value_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents relp gradient sae_gradient sae_tfidf logit_lens_field sae_autointerp\n"
     },
     "tab_hyperparams": {
       "prompt": "Table 5 (training hyperparameters) — refer to scripts/train.py.\n"
@@ -2449,13 +2449,13 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       "prompt": "Table 12 (field precision/recall by depth). Reproduce via:\n  python scripts/analysis/generate_tables.py\nSee \"### Real Circuit Precision\" / \"### Real Circuit Recall\" sections.\n"
     },
     "tab_perfield_auc": {
-      "prompt": "Table 13 (per-field AUC). Reproduce via:\n  python scripts/analysis/analyze_interp_field_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents relp gradient logit_lens_field sae_tfidf sae_raw sae_gradient\n"
+      "prompt": "Table 13 (per-field AUC). Reproduce via:\n  python scripts/analysis/analyze_interp_field_bias.py outputs/evaluations/batch_20260301_033718 outputs/evaluations/batch_20260301_033721 --agents relp gradient logit_lens_field sae_tfidf sae_autointerp sae_gradient\n"
     },
     "fig_budget_sweep": {
-      "prompt": "Figure 3 (held-out accuracy vs sample budget). Reproduce via:\n  python paper_artifacts/plot_budget_sweep.py\nThe script writes plot_budget_sweep.png and plot_budget_sweep_f1.png and\nprints per-budget values for every agent.\n"
+      "prompt": "Figure 3 (held-out accuracy vs sample budget). Reproduce via:\n  python paper_artifacts/plot_budget_sweep.py\nThe script writes plot_budget_sweep.png and prints per-budget values\nfor every agent.\n"
     },
     "fig_budget_f1": {
-      "prompt": "Figure 5 (field F1 vs sample budget). Same script as Figure 3 — see\nfig_budget_sweep. Writes plot_budget_sweep_f1.png.\n"
+      "prompt": "Figure 5 (field F1 vs sample budget). Reproduce via:\n  python paper_artifacts/plot_budget_sweep_f1.py\nThe script writes plot_budget_sweep_f1.png.\n"
     },
     "fig_autoresearch": {
       "prompt": "Figure 4 (autoresearch progression). Reproduce via:\n  python scripts/analysis/plot_autoresearch_progression.py\nScript reads outputs/evaluations/batch_2026033* and writes\nplot_autoresearch_progression.png. Also prints the Figure 4 bottom\nsub-table (see ar_final_results).\n"
