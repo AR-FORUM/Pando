@@ -2251,7 +2251,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
   <script type="application/json" id="replication-specs">
     {
   "meta": {
-    "generated_at": "2026-04-12T20:30:17.361Z",
+    "generated_at": "2026-04-12T20:50:42.490Z",
     "total": 87,
     "setup": "Help me navigate this replicable livepaper for the Pando benchmark.\n\nOne-time setup:\n  git clone https://github.com/AR-FORUM/Pando.git\n  cd Pando\n  pip install -r requirements-repro.txt\n\n  # Download cached evaluation results (~1.4 GB zip, ~7 GB unzipped)\n  hf download pando-dataset/evaluation-results-zip \\\n    --repo-type dataset --local-dir /tmp/eval-zip\n  unzip /tmp/eval-zip/evaluation-results.zip -d .\n\nThis populates outputs/evaluations/ (74 batch directories) and\noutputs/sensitivity_cache.json. No GPU or API keys are required\nfor reproducing table values.\n\nMost table values can be reproduced with:\n  python scripts/analysis/generate_tables.py --output /tmp/tables.md\nwhich writes a markdown file with all main / F1 / precision / recall tables.\nThe mechanistic / per-field-AUC / autoresearch / budget-sweep numbers each\nhave their own dedicated script â€” see the spec for each marker for the\nexact command.\n\nYou are now ready to replicate any result. Click on any highlighted\nnumber to see the exact command to verify it.\n"
   },
@@ -2386,7 +2386,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
       "prompt": "Table 9 (data mixing). Reproduce via:\n  python scripts/analysis/generate_tables.py --table 7 --scenario car_purchase\noutputs/tables.md will contain a \"# Data Mixing\" section with 3 sub-sections\n(std (no mixing) / Dolci 0.25 / FineWeb 0.25). n=60 per config, d1-d3 only.\n"
     },
     "tab_tree_voting": {
-      "prompt": "Table 10 (tree voting accuracy). Reproduce via:\n  python scripts/analysis/run_tree_vote_standalone.py   # ~18 min, CPU only\n  python scripts/analysis/generate_tables.py\nThe standalone runner is a CPU-only re-implementation of scripts/eval.py\n--update-batch tree_vote that uses cached test_data.json labels (see the\ntree_voting template above). It writes tree_vote.json to every model dir;\ngenerate_tables then picks the values up automatically.\n"
+      "prompt": "Table 10 (tree voting accuracy). The released eval artifact already\nincludes tree_vote.json, so just run:\n  python scripts/analysis/generate_tables.py\nand find the tree_vote row in the accuracy section.\n"
     },
     "tab_tree_voting_f1": {
       "prompt": "Table 11 (tree voting field F1). Same reproduction as Table 10 â€” see\ntab_tree_voting. The F1 column appears in the \"### Real Circuit F1 ---\nfreeform_std\" section of outputs/tables.md.\n"
